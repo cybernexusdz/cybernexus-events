@@ -176,7 +176,7 @@ export function Footer() {
               </p>
               <div className="pt-2 border-t border-border/40 mt-2">
                 <a
-                  href="mailto:cybernexus.tiaret@gmail.com"
+                  href="mailto:cyber.nexus.tiaret@gmail.com"
                   className="inline-flex items-center gap-1.5 text-xs text-primary hover:underline font-mono"
                 >
                   <Mail className="h-3 w-3" />

@@ -227,7 +227,7 @@ export function Navbar() {
 
         {/* Mobile Menu Button */}
         <div className="flex md:hidden items-center gap-2">
-          <ThemeToggle />
+          <ThemeToggle showDivider={false} />
           <NotificationBell />
           <Button
             variant="ghost"
