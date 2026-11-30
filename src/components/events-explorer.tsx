@@ -405,28 +405,32 @@ export function EventsExplorer() {
               >
                 {/* Visual Header: Poster Image or Sleek Built-in Cyber Gradient Banner */}
                 {event.posterUrl ? (
-                  <div className="h-40 w-full overflow-hidden relative border-b border-border/40">
+                  <div className="w-full relative border-b border-border/40 bg-[#0b0618] aspect-[4/5] max-h-72 overflow-hidden flex items-center justify-center group/poster">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={event.posterUrl}
                       alt={event.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      className="w-full h-full object-contain object-top group-hover/poster:scale-[1.02] transition-transform duration-300"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-card via-black/30 to-transparent" />
-                    <div className="absolute top-3 left-3 right-3 flex items-center justify-between">
-                      <Badge
-                        variant="neon"
-                        className="text-[10px] uppercase font-mono backdrop-blur-md"
-                      >
-                        {event.category}
-                      </Badge>
-                      {isPastEvent && (
+                    <div className="absolute inset-0 bg-gradient-to-t from-card/80 via-transparent to-transparent pointer-events-none" />
+                    <div className="absolute top-3 left-3 right-3 flex items-center justify-between z-10 pointer-events-none">
+                      <div className="pointer-events-auto">
                         <Badge
-                          variant="outline"
-                          className="text-[10px] uppercase font-mono bg-black/80 backdrop-blur-md border-primary/40 text-primary font-semibold"
+                          variant="neon"
+                          className="text-[10px] uppercase font-mono backdrop-blur-md"
                         >
-                          {isCompleted ? "COMPLETED" : "CONCLUDED"}
+                          {event.category}
                         </Badge>
+                      </div>
+                      {isPastEvent && (
+                        <div className="pointer-events-auto">
+                          <Badge
+                            variant="outline"
+                            className="text-[10px] uppercase font-mono bg-black/80 backdrop-blur-md border-primary/40 text-primary font-semibold"
+                          >
+                            {isCompleted ? "COMPLETED" : "CONCLUDED"}
+                          </Badge>
+                        </div>
                       )}
                     </div>
                   </div>
@@ -511,7 +515,10 @@ export function EventsExplorer() {
                     </div>
                   )}
 
-                  <CardDescription className="line-clamp-2 text-xs pt-1">
+                  <CardDescription
+                    dir="auto"
+                    className="line-clamp-2 text-xs pt-1 bidi-plaintext [unicode-bidi:plaintext]"
+                  >
                     {event.description}
                   </CardDescription>
                 </CardHeader>

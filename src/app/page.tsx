@@ -1,3 +1,4 @@
+import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { EventsExplorer } from "@/components/events-explorer";
 import { WorkshopSpotlight } from "@/components/workshop-spotlight";
@@ -16,20 +17,33 @@ import {
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  // 1. Fetch nearest upcoming published event for the Spotlight banner
-  const spotlightEvent = await prisma.event.findFirst({
-    where: {
-      status: "PUBLISHED",
-      endAt: { gte: new Date() },
-    },
-    orderBy: { startAt: "asc" },
-    include: {
-      registrations: {
-        where: { status: { in: ["REGISTERED", "CHECKED_IN"] } },
-        select: { id: true, status: true },
+  // 1. Fetch current session and nearest upcoming published event for the Spotlight banner
+  const [session, spotlightEvent] = await Promise.all([
+    auth(),
+    prisma.event.findFirst({
+      where: {
+        status: "PUBLISHED",
+        endAt: { gte: new Date() },
       },
-    },
-  });
+      orderBy: { startAt: "asc" },
+      include: {
+        registrations: {
+          where: { status: { in: ["REGISTERED", "CHECKED_IN", "WAITLIST"] } },
+          select: { id: true, status: true, userId: true },
+        },
+      },
+    }),
+  ]);
+
+  const isUserRegisteredForSpotlight = Boolean(
+    spotlightEvent &&
+    session?.user?.id &&
+    spotlightEvent.registrations.some((r) => r.userId === session.user.id && r.status !== "CANCELLED")
+  );
+
+  const confirmedRegistrationsCount = spotlightEvent
+    ? spotlightEvent.registrations.filter((r) => r.status === "REGISTERED" || r.status === "CHECKED_IN").length
+    : 0;
 
   const formattedSpotlight = spotlightEvent
     ? {
@@ -42,11 +56,12 @@ export default async function HomePage() {
         startAt: spotlightEvent.startAt.toISOString(),
         endAt: spotlightEvent.endAt.toISOString(),
         maxCapacity: spotlightEvent.maxCapacity,
-        registeredCount: spotlightEvent.registrations.length,
-        spotsLeft: Math.max(0, spotlightEvent.maxCapacity - spotlightEvent.registrations.length),
-        isFull: spotlightEvent.registrations.length >= spotlightEvent.maxCapacity,
+        registeredCount: confirmedRegistrationsCount,
+        spotsLeft: Math.max(0, spotlightEvent.maxCapacity - confirmedRegistrationsCount),
+        isFull: confirmedRegistrationsCount >= spotlightEvent.maxCapacity,
         speakerName: spotlightEvent.speakerName,
         speakerRole: spotlightEvent.speakerRole,
+        isRegistered: isUserRegisteredForSpotlight,
       }
     : null;
 

@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { useSession } from "next-auth/react";
 import {
   Calendar,
   MapPin,
@@ -31,6 +32,7 @@ interface SpotlightEvent {
   isFull: boolean;
   speakerName?: string | null;
   speakerRole?: string | null;
+  isRegistered?: boolean;
 }
 
 interface WorkshopSpotlightProps {
@@ -158,8 +160,23 @@ export function WorkshopSpotlight({ event, onExplorePast }: WorkshopSpotlightPro
 
       {/* Middle Row: Content & Live Countdown */}
       <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        {/* Optional Poster Artwork (Portrait 4:5 or Square 1:1, never cropped) */}
+        {event.posterUrl && (
+          <div className="lg:col-span-3 shrink-0 flex justify-center lg:justify-start">
+            <div className="relative w-full max-w-[200px] sm:max-w-[220px] aspect-[4/5] max-h-72 rounded-xl overflow-hidden border border-border/60 bg-[#0b0618] shadow-lg group">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={event.posterUrl}
+                alt={event.title}
+                className="w-full h-full object-contain object-top group-hover:scale-[1.02] transition-transform duration-300"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent pointer-events-none" />
+            </div>
+          </div>
+        )}
+
         {/* Left Column: Title & Key Details */}
-        <div className="lg:col-span-7 space-y-3">
+        <div className={`${event.posterUrl ? "lg:col-span-5" : "lg:col-span-7"} space-y-3`}>
           <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-foreground tracking-tight leading-tight">
             <Link
               href={`/events/${event.id}`}
@@ -169,7 +186,10 @@ export function WorkshopSpotlight({ event, onExplorePast }: WorkshopSpotlightPro
             </Link>
           </h2>
 
-          <p className="text-xs sm:text-sm text-muted-foreground line-clamp-2 leading-relaxed">
+          <p
+            dir="auto"
+            className="text-xs sm:text-sm text-muted-foreground line-clamp-2 leading-relaxed bidi-plaintext [unicode-bidi:plaintext]"
+          >
             {event.description}
           </p>
 
@@ -190,7 +210,7 @@ export function WorkshopSpotlight({ event, onExplorePast }: WorkshopSpotlightPro
         </div>
 
         {/* Right Column: Live Countdown Clock & Instant Action */}
-        <div className="lg:col-span-5 flex flex-col items-center lg:items-end justify-center gap-4">
+        <div className={`${event.posterUrl ? "lg:col-span-4" : "lg:col-span-5"} flex flex-col items-center lg:items-end justify-center gap-4`}>
           <div className="space-y-1.5 text-center lg:text-right w-full">
             <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground flex items-center justify-center lg:justify-end gap-1.5">
               <Clock className="h-3 w-3 text-primary animate-pulse" />
@@ -220,19 +240,34 @@ export function WorkshopSpotlight({ event, onExplorePast }: WorkshopSpotlightPro
             </div>
           </div>
 
-          {/* Action CTAs */}
+          {/* Action CTAs: Sync with registration status */}
           <div className="flex items-center gap-2.5 w-full sm:w-auto">
-            <Button
-              asChild
-              size="lg"
-              className="w-full sm:w-auto font-bold gap-2 cyber-glow"
-            >
-              <Link href={`/events/${event.id}`}>
-                <Ticket className="h-4 w-4" />
-                <span>{event.isFull ? "Join Waitlist" : "Register Free Seat"}</span>
-                <ArrowRight className="h-4 w-4 ml-1" />
-              </Link>
-            </Button>
+            {event.isRegistered ? (
+              <Button
+                asChild
+                size="lg"
+                variant="cyber"
+                className="w-full sm:w-auto font-bold gap-2"
+              >
+                <Link href="/my-tickets">
+                  <Ticket className="h-4 w-4 text-primary" />
+                  <span>View My Ticket</span>
+                  <ArrowRight className="h-4 w-4 ml-1" />
+                </Link>
+              </Button>
+            ) : (
+              <Button
+                asChild
+                size="lg"
+                className="w-full sm:w-auto font-bold gap-2 cyber-glow"
+              >
+                <Link href={`/events/${event.id}`}>
+                  <Ticket className="h-4 w-4" />
+                  <span>{event.isFull ? "Join Waitlist" : "Register Free Seat"}</span>
+                  <ArrowRight className="h-4 w-4 ml-1" />
+                </Link>
+              </Button>
+            )}
           </div>
         </div>
       </div>

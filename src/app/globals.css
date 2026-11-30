@@ -144,3 +144,9 @@
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(var(--accent-rgb), 0.3);
 }
+
+/* Bi-directional text auto-alignment for multilingual (Arabic/French/English) event descriptions */
+.bidi-plaintext {
+  unicode-bidi: plaintext;
+  text-align: start;
+}

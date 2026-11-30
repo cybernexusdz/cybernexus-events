@@ -3,8 +3,7 @@ import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { AppProviders } from "@/components/providers";
 import { Navbar } from "@/components/navbar";
-
-import { BrandLogo } from "@/components/brand-logo";
+import { Footer } from "@/components/footer";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -42,15 +41,7 @@ export default function RootLayout({
         <AppProviders>
           <Navbar />
           <main className="flex-1">{children}</main>
-          <footer className="border-t border-border/60 py-6 text-center text-xs text-muted-foreground bg-background/50 backdrop-blur-sm">
-            <div className="container mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5">
-                <BrandLogo variant="full" className="h-5 w-auto text-primary" />
-                <span className="text-muted-foreground/80">• University Club Events Platform</span>
-              </div>
-              <p>© {new Date().getFullYear()} CyberNexus. </p>
-            </div>
-          </footer>
+          <Footer />
         </AppProviders>
       </body>
     </html>

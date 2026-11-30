@@ -219,14 +219,14 @@ export default function EventDetailPage() {
       <Card className="border-border/70 bg-card/70 backdrop-blur-md overflow-hidden">
         {/* Optional Poster Header or Sleek Cyber Gradient */}
         {event.posterUrl ? (
-          <div className="h-64 sm:h-80 w-full overflow-hidden relative border-b border-border/50">
+          <div className="w-full max-h-[460px] relative border-b border-border/50 bg-[#0b0618] overflow-hidden flex items-center justify-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={event.posterUrl}
               alt={event.title}
-              className="w-full h-full object-cover"
+              className="w-full h-auto max-h-[460px] object-contain object-top"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-card via-black/30 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-card/80 via-transparent to-transparent pointer-events-none" />
           </div>
         ) : (
           <div className="h-44 sm:h-52 w-full relative border-b border-border/50 bg-gradient-to-br from-primary/25 via-card to-secondary/40 p-6 flex flex-col justify-end overflow-hidden">
@@ -299,7 +299,10 @@ export default function EventDetailPage() {
             <h4 className="font-mono text-xs uppercase font-bold text-foreground tracking-wider">
               About This Event
             </h4>
-            <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-line">
+            <p
+              dir="auto"
+              className="text-sm text-muted-foreground leading-relaxed whitespace-pre-line bidi-plaintext [unicode-bidi:plaintext]"
+            >
               {event.description}
             </p>
           </div>
@@ -333,7 +336,10 @@ export default function EventDetailPage() {
                 <BookOpen className="h-4 w-4 text-primary" />
                 <span>Prerequisites & Preparation</span>
               </h4>
-              <p className="text-xs text-muted-foreground leading-relaxed whitespace-pre-line">
+              <p
+                dir="auto"
+                className="text-xs text-muted-foreground leading-relaxed whitespace-pre-line bidi-plaintext [unicode-bidi:plaintext]"
+              >
                 {event.prerequisites}
               </p>
             </div>
