@@ -123,7 +123,7 @@ export function HomeFaq() {
             Explore the Main CyberNexus Portal
           </h3>
           <p className="text-xs text-muted-foreground">
-            Meet the club bureau, explore projects, and join our Discord community.
+            Meet the team, explore our tech projects, and follow club activities.
           </p>
         </div>
 

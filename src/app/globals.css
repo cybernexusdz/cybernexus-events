@@ -150,3 +150,68 @@
   unicode-bidi: plaintext;
   text-align: start;
 }
+
+/* 60fps Smooth CyberNexus Hero & Terminal Animations */
+@keyframes cyberGlowPulse {
+  0%, 100% {
+    opacity: 0.3;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes textGradientShift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes blinkCursor {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+@keyframes floatCard {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-5px); }
+}
+
+@keyframes shimmerBorder {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 200% 50%;
+  }
+}
+
+.animate-glow-pulse {
+  animation: cyberGlowPulse 8s ease-in-out infinite;
+}
+
+.animate-gradient-shift {
+  background-size: 200% auto;
+  animation: textGradientShift 4s ease-in-out infinite;
+}
+
+.animate-blink {
+  animation: blinkCursor 1s step-start infinite;
+}
+
+.animate-float {
+  animation: floatCard 6s ease-in-out infinite;
+}
+
+.animate-border-shimmer {
+  background-size: 200% 200%;
+  animation: shimmerBorder 6s linear infinite;
+}
