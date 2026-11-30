@@ -203,7 +203,7 @@ export function Footer() {
                 </a>
 
                 <a
-                  href="https://instagram.com/cybernexus.dz"
+                  href="https://www.instagram.com/cybernexusdz"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="h-9 w-9 rounded-xl border border-border/70 bg-card/60 flex items-center justify-center text-foreground/80 hover:text-primary hover:border-primary/50 hover:bg-primary/10 transition-all"
@@ -225,7 +225,7 @@ export function Footer() {
                 </a>
 
                 <a
-                  href="https://www.tiktok.com/@cybernexus.dz"
+                  href="https://www.tiktok.com/@cybernexusdz?lang=en"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="h-9 w-9 rounded-xl border border-border/70 bg-card/60 flex items-center justify-center text-foreground/80 hover:text-primary hover:border-primary/50 hover:bg-primary/10 transition-all"
