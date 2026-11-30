@@ -328,9 +328,9 @@ erDiagram
 **CyberNexus Events** is maintained by the **CyberNexus Tech Club**.
 
 - **Main Club Website:** [cybernexusdz.vercel.app](https://cybernexusdz.vercel.app)
-- **Instagram:** [@cybernexus.dz](https://www.instagram.com/cybernexus.dz)
-- **TikTok:** [@cybernexus.dz](https://www.tiktok.com/@cybernexus.dz)
-- **LinkedIn:** [CyberNexus Club](https://www.linkedin.com/company/cybernexus-club/)
+- **Instagram:** [@cybernexus.dz](https://www.instagram.com/cybernexusdz)
+- **TikTok:** [@cybernexus.dz](https://www.tiktok.com/@cybernexusdz?lang=en)
+- **Facebook:** [CyberNexus Club](https://facebook.com/cybernexusdz)
 - **Campus:** Université Ibn Khaldoun, Tiaret (Algeria)
 
 ---
