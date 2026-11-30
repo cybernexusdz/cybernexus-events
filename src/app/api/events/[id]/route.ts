@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { eventUpdateSchema } from "@/lib/validations/event";
@@ -187,6 +188,14 @@ export async function PATCH(
       data: updatePayload,
     });
 
+    try {
+      revalidatePath("/");
+      revalidatePath("/events");
+      revalidatePath(`/events/${id}`);
+    } catch (e) {
+      console.warn("revalidatePath warning in PATCH /api/events/[id]:", e);
+    }
+
     return NextResponse.json(updatedEvent);
   } catch (error) {
     console.error("[PATCH /api/events/[id]] Error:", error);
@@ -236,6 +245,14 @@ export async function DELETE(
     await prisma.event.delete({
       where: { id },
     });
+
+    try {
+      revalidatePath("/");
+      revalidatePath("/events");
+      revalidatePath(`/events/${id}`);
+    } catch (e) {
+      console.warn("revalidatePath warning in DELETE /api/events/[id]:", e);
+    }
 
     return NextResponse.json({
       message: "Event deleted successfully",

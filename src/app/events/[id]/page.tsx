@@ -27,6 +27,7 @@ import {
   Video,
   ExternalLink,
   BookOpen,
+  Archive,
 } from "lucide-react";
 
 interface EventDetail {
@@ -199,6 +200,7 @@ export default function EventDetailPage() {
   const capacityRatio = event.maxCapacity > 0 ? (event.registeredCount / event.maxCapacity) * 100 : 0;
   const isRegistered = !!event.userRegistration && event.userRegistration.status !== "CANCELLED";
   const userStatus = event.userRegistration?.status;
+  const isCompletedOrPast = event.status === "COMPLETED" || new Date(event.endAt).getTime() < Date.now();
 
   return (
     <div className="container mx-auto max-w-4xl px-4 sm:px-8 py-10 space-y-8">
@@ -242,17 +244,26 @@ export default function EventDetailPage() {
             <Badge variant="neon" className="font-mono text-xs uppercase">
               {event.category}
             </Badge>
-            <Badge variant="cyber" className="font-mono text-xs uppercase">
-              {event.status}
-            </Badge>
-            {event.isFull ? (
-              <Badge variant="destructive" className="font-mono text-xs flex items-center gap-1">
-                <Flame className="h-3 w-3" /> AT FULL CAPACITY
+            {isCompletedOrPast ? (
+              <Badge variant="outline" className="font-mono text-xs uppercase bg-black/80 border-primary/40 text-primary flex items-center gap-1 font-semibold">
+                <CheckCircle2 className="h-3 w-3 text-primary" />
+                {event.status === "COMPLETED" ? "COMPLETED" : "CONCLUDED"}
               </Badge>
             ) : (
-              <Badge variant="success" className="font-mono text-xs">
-                {event.spotsLeft} SPOTS AVAILABLE
-              </Badge>
+              <>
+                <Badge variant="cyber" className="font-mono text-xs uppercase">
+                  {event.status}
+                </Badge>
+                {event.isFull ? (
+                  <Badge variant="destructive" className="font-mono text-xs flex items-center gap-1">
+                    <Flame className="h-3 w-3" /> AT FULL CAPACITY
+                  </Badge>
+                ) : (
+                  <Badge variant="success" className="font-mono text-xs">
+                    {event.spotsLeft} SPOTS AVAILABLE
+                  </Badge>
+                )}
+              </>
             )}
           </div>
 
@@ -424,7 +435,25 @@ export default function EventDetailPage() {
 
           {/* Action Button Section */}
           <div className="pt-2">
-            {authStatus === "loading" ? (
+            {isCompletedOrPast && !isRegistered ? (
+              <div className="rounded-xl border border-border/70 bg-secondary/20 p-5 text-center space-y-2">
+                <div className="flex items-center justify-center gap-2 text-foreground font-semibold text-sm">
+                  <Archive className="h-4 w-4 text-primary" />
+                  <span>Workshop Concluded</span>
+                </div>
+                <p className="text-xs text-muted-foreground max-w-md mx-auto">
+                  Registration for this session is closed. You can explore the presentation slides, source code, and recording links above.
+                </p>
+                <div className="pt-2">
+                  <Button asChild variant="outline" size="sm" className="gap-2 border-primary/40 hover:bg-primary/10">
+                    <Link href="/events">
+                      <ArrowLeft className="h-3.5 w-3.5" />
+                      <span>Browse Upcoming Workshops</span>
+                    </Link>
+                  </Button>
+                </div>
+              </div>
+            ) : authStatus === "loading" ? (
               <div className="h-11 rounded-lg bg-secondary/40 animate-pulse" />
             ) : !session ? (
               <Button

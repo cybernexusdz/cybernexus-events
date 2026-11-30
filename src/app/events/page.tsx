@@ -1,6 +1,8 @@
 import { EventsExplorer } from "@/components/events-explorer";
 import { Badge } from "@/components/ui/badge";
 
+export const dynamic = "force-dynamic";
+
 export default function EventsPage() {
   return (
     <div className="container mx-auto px-4 sm:px-8 py-10 space-y-8">

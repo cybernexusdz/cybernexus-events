@@ -77,6 +77,7 @@ export function EventsExplorer() {
   const [loading, setLoading] = React.useState(true);
   const [search, setSearch] = React.useState("");
   const [selectedCategory, setSelectedCategory] = React.useState("ALL");
+  const [hasUserSelectedTab, setHasUserSelectedTab] = React.useState(false);
   const [viewTab, setViewTab] = React.useState<"upcoming" | "past">("upcoming");
 
   // Registration state
@@ -223,12 +224,30 @@ export function EventsExplorer() {
   };
 
   const now = new Date().getTime();
-  const upcomingEvents = events.filter(
-    (e) => e.status !== "COMPLETED" && new Date(e.endAt).getTime() >= now
-  );
-  const pastEvents = events.filter(
-    (e) => e.status === "COMPLETED" || new Date(e.endAt).getTime() < now
-  );
+  const upcomingEvents = React.useMemo(() => {
+    return events
+      .filter((e) => e.status === "PUBLISHED" && new Date(e.endAt).getTime() >= now)
+      .sort((a, b) => new Date(a.startAt).getTime() - new Date(b.startAt).getTime());
+  }, [events, now]);
+
+  const pastEvents = React.useMemo(() => {
+    return events
+      .filter((e) => e.status === "COMPLETED" || new Date(e.endAt).getTime() < now)
+      .sort((a, b) => new Date(b.startAt).getTime() - new Date(a.startAt).getTime());
+  }, [events, now]);
+
+  // If there are no upcoming events but past events exist, and user hasn't explicitly chosen a tab, auto-switch to "past"
+  React.useEffect(() => {
+    if (!loading && !hasUserSelectedTab && upcomingEvents.length === 0 && pastEvents.length > 0) {
+      setViewTab("past");
+    }
+  }, [loading, hasUserSelectedTab, upcomingEvents.length, pastEvents.length]);
+
+  const handleTabChange = (tab: "upcoming" | "past") => {
+    setHasUserSelectedTab(true);
+    setViewTab(tab);
+  };
+
   const displayedEvents = viewTab === "upcoming" ? upcomingEvents : pastEvents;
 
   return (
@@ -238,7 +257,7 @@ export function EventsExplorer() {
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={() => setViewTab("upcoming")}
+            onClick={() => handleTabChange("upcoming")}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
               viewTab === "upcoming"
                 ? "bg-primary text-primary-foreground shadow-[0_0_15px_var(--glow-color)] font-bold"
@@ -254,7 +273,7 @@ export function EventsExplorer() {
 
           <button
             type="button"
-            onClick={() => setViewTab("past")}
+            onClick={() => handleTabChange("past")}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
               viewTab === "past"
                 ? "bg-primary text-primary-foreground shadow-[0_0_15px_var(--glow-color)] font-bold"
@@ -331,7 +350,7 @@ export function EventsExplorer() {
           ))}
         </div>
       ) : displayedEvents.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-border/80 p-12 text-center space-y-3 bg-card/30">
+        <div className="rounded-2xl border border-dashed border-border/80 p-12 text-center space-y-4 bg-card/30">
           {viewTab === "past" ? (
             <Archive className="h-10 w-10 text-muted-foreground mx-auto opacity-60" />
           ) : (
@@ -343,14 +362,29 @@ export function EventsExplorer() {
           <p className="text-xs text-muted-foreground max-w-sm mx-auto">
             {viewTab === "past"
               ? "No past workshop resources match your filter. Check back after upcoming workshops conclude for published slides, code, and recordings."
-              : "No upcoming workshops match your current filter. Check back soon or browse our past workshops archive."}
+              : "No upcoming workshops match your current filter. Check back soon or explore our past workshops archive."}
           </p>
+          {viewTab === "upcoming" && pastEvents.length > 0 && (
+            <div className="pt-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => handleTabChange("past")}
+                className="gap-2 border-primary/50 text-primary hover:bg-primary/10"
+              >
+                <Archive className="h-4 w-4" />
+                <span>Explore Past Workshops &amp; Resources ({pastEvents.length})</span>
+                <ArrowRight className="h-4 w-4" />
+              </Button>
+            </div>
+          )}
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {displayedEvents.map((event) => {
             const isPastEvent =
               event.status === "COMPLETED" || new Date(event.endAt).getTime() < now;
+            const isCompleted = event.status === "COMPLETED";
             const capacityRatio =
               event.maxCapacity > 0 ? (event.registeredCount / event.maxCapacity) * 100 : 0;
             const startDate = new Date(event.startAt).toLocaleString("en-US", {
@@ -389,9 +423,9 @@ export function EventsExplorer() {
                       {isPastEvent && (
                         <Badge
                           variant="outline"
-                          className="text-[10px] uppercase font-mono bg-black/60 backdrop-blur-md border-border/80 text-muted-foreground"
+                          className="text-[10px] uppercase font-mono bg-black/80 backdrop-blur-md border-primary/40 text-primary font-semibold"
                         >
-                          ARCHIVED
+                          {isCompleted ? "COMPLETED" : "CONCLUDED"}
                         </Badge>
                       )}
                     </div>
@@ -411,7 +445,7 @@ export function EventsExplorer() {
                     <div className="flex items-center justify-between text-[11px] font-mono relative z-10">
                       {isPastEvent ? (
                         <span className="text-muted-foreground flex items-center gap-1 font-medium">
-                          <Archive className="h-3.5 w-3.5" /> Completed &amp; Archived
+                          <CheckCircle2 className="h-3.5 w-3.5 text-primary" /> {isCompleted ? "Completed" : "Concluded"} &amp; Archived
                         </span>
                       ) : event.isFull ? (
                         <span className="text-amber-400 font-semibold flex items-center gap-1">
@@ -445,8 +479,9 @@ export function EventsExplorer() {
                           {event.averageRating.toFixed(1)} ({event.totalReviews || 0})
                         </span>
                       ) : (
-                        <span className="text-xs font-mono text-muted-foreground">
-                          Archived
+                        <span className="text-xs font-mono text-primary font-semibold flex items-center gap-1">
+                          <CheckCircle2 className="h-3 w-3 text-primary" />
+                          {isCompleted ? "Completed" : "Concluded"}
                         </span>
                       )
                     ) : event.isFull ? (

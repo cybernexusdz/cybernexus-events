@@ -48,7 +48,7 @@ export default function RootLayout({
                 <BrandLogo variant="full" className="h-5 w-auto text-primary" />
                 <span className="text-muted-foreground/80">• University Club Events Platform</span>
               </div>
-              <p>© {new Date().getFullYear()} CyberNexus. Built for Free Vercel & Supabase Deployment.</p>
+              <p>© {new Date().getFullYear()} CyberNexus. </p>
             </div>
           </footer>
         </AppProviders>

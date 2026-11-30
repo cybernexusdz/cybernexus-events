@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { eventFormSchema } from "@/lib/validations/event";
@@ -17,13 +18,14 @@ export async function GET(request: NextRequest) {
     // Build Prisma where clause
     const where: any = {};
 
-    // Status filter
+    // Status filter: organizers/admins can view DRAFT/CANCELLED or ALL;
+    // public visitors should see both PUBLISHED and COMPLETED events.
     if (requestedStatus && isOrganizerOrAdmin) {
       if (requestedStatus !== "ALL") {
         where.status = requestedStatus;
       }
     } else {
-      where.status = "PUBLISHED";
+      where.status = { in: ["PUBLISHED", "COMPLETED"] };
     }
 
     // Category filter
@@ -182,6 +184,14 @@ export async function POST(request: NextRequest) {
         organizerId: session.user.id,
       },
     });
+
+    // Revalidate public routes so new event is immediately visible
+    try {
+      revalidatePath("/");
+      revalidatePath("/events");
+    } catch (e) {
+      console.warn("revalidatePath warning in POST /api/events:", e);
+    }
 
     return NextResponse.json(newEvent, { status: 201 });
   } catch (error) {
