@@ -12,7 +12,7 @@
 [![Supabase](https://img.shields.io/badge/Supabase-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white)](https://supabase.com/)
 [![Vercel](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://vercel.com/)
 
-[**Live Platform**](https://cybernexus-events.vercel.app) • [**CyberNexus Portal**](https://cybernexusdz.vercel.app) • [**Report an Issue**](https://github.com/cybernexusdz/cybernexus-events/issues)
+
 
 </div>
 
