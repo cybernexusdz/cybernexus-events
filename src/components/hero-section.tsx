@@ -35,7 +35,7 @@ export function HeroSection() {
       setTimeout(() => {
         setWordIndex((prev) => (prev + 1) % TRACKS.length);
         setIsTransitioning(false);
-      }, 220);
+      }, 250);
     }, 2600);
 
     return () => clearInterval(timer);
@@ -73,15 +73,15 @@ export function HeroSection() {
 
         {/* Large Impactful Centered Headline with Kinetic Word Cycler */}
         <div className="space-y-1">
-          <h1 className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-black tracking-tight text-foreground leading-[1.05]">
+          <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-foreground leading-[1.1] sm:whitespace-nowrap">
             Learn. Build. Master
           </h1>
 
-          <div className="h-[1.25em] flex items-center justify-center overflow-hidden">
+          <div className="relative flex items-center justify-center h-[1.35em] w-full overflow-hidden mt-1 text-4xl sm:text-5xl md:text-6xl">
             <span
-              className={`text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-black tracking-tight leading-[1.05] bg-gradient-to-r from-primary via-cyan-300 to-purple-400 bg-clip-text text-transparent animate-gradient-shift transition-all duration-300 transform ${
+              className={`inline-block font-extrabold tracking-tight leading-[1.2] pb-[0.1em] whitespace-nowrap bg-gradient-to-r from-primary via-cyan-300 to-purple-400 bg-clip-text text-transparent animate-gradient-shift transition-all duration-300 ease-out transform ${
                 isTransitioning
-                  ? "opacity-0 -translate-y-4 blur-sm scale-95"
+                  ? "opacity-0 -translate-y-[110%] blur-sm scale-95"
                   : "opacity-100 translate-y-0 blur-0 scale-100"
               }`}
             >
@@ -90,8 +90,8 @@ export function HeroSection() {
           </div>
         </div>
 
-        {/* Clean 1-Line Subtitle */}
-        <p className="text-sm sm:text-base md:text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed font-sans">
+        {/* Clean 1-Line Subtitle with clear breathing room */}
+        <p className="mt-5 text-sm sm:text-base md:text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed font-sans">
           Official workshops, hands-on sessions, and verified attendance passes by CyberNexus Club.
         </p>
 
