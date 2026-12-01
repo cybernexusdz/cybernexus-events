@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { randomUUID } from "crypto";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { studentIdSchema, STUDENT_ID_ERROR } from "@/lib/validations/profile";
 
 // GET /api/register - Fetch all registrations for current user
 export async function GET() {
@@ -100,22 +101,49 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Validate studentId if provided
+    let resolvedStudentId = currentUser.studentId;
+    if (studentId !== undefined) {
+      const studentIdCheck = studentIdSchema.safeParse(studentId);
+      if (!studentIdCheck.success) {
+        const message = studentIdCheck.error.issues[0]?.message || STUDENT_ID_ERROR;
+        return NextResponse.json(
+          {
+            error: message,
+            fieldErrors: { studentId: [message] },
+          },
+          { status: 400 }
+        );
+      }
+
+      resolvedStudentId = studentIdCheck.data ?? null;
+
+      if (resolvedStudentId) {
+        const existingWithId = await prisma.user.findUnique({
+          where: { studentId: resolvedStudentId },
+          select: { id: true },
+        });
+        if (existingWithId && existingWithId.id !== session.user.id) {
+          return NextResponse.json(
+            {
+              error: "This student ID / matricule is already associated with another account.",
+              fieldErrors: { studentId: ["This student ID is already taken."] },
+            },
+            { status: 409 }
+          );
+        }
+      }
+    }
+
     // Atomic transaction for profile update, capacity checking, and seat allocation
     const result = await prisma.$transaction(async (tx) => {
       // 1. Update user profile if new information was provided
-      const cleanStudentId =
-        studentId !== undefined
-          ? studentId?.trim()
-            ? studentId.trim()
-            : null
-          : currentUser.studentId;
-
       await tx.user.update({
         where: { id: session.user.id },
         data: {
           level: resolvedLevel,
           specialty: resolvedSpecialty,
-          studentId: cleanStudentId,
+          studentId: resolvedStudentId,
         },
       });
 

@@ -61,6 +61,7 @@ export async function GET(request: NextRequest) {
         endAt: true,
         maxCapacity: true,
         status: true,
+        organizerId: true,
         speakerName: true,
         speakerRole: true,
         prerequisites: true,

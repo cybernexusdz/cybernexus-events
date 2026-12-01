@@ -132,14 +132,13 @@ export async function PATCH(
       );
     }
 
-    // Role check: Only the organizer of this event or an ADMIN can update it
-    const isOwner = existingEvent.organizerId === session.user.id;
+    // Role check: Any authenticated ADMIN or ORGANIZER can update club events
     const isAdmin = session.user.role === "ADMIN";
     const isOrganizer = session.user.role === "ORGANIZER";
 
-    if (!isAdmin && !(isOrganizer && isOwner)) {
+    if (!isAdmin && !isOrganizer) {
       return NextResponse.json(
-        { error: "Forbidden. You can only update events you organized." },
+        { error: "Forbidden. Only Organizers or Admins can update club events." },
         { status: 403 }
       );
     }

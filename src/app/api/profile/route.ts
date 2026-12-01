@@ -69,8 +69,8 @@ export async function PATCH(request: NextRequest) {
     }
 
     const { level, specialty, studentId } = validation.data;
-    // Normalize empty strings to null so unique constraint on studentId never fails on blanks
-    const cleanStudentId = studentId?.trim() ? studentId.trim() : null;
+    // Normalize undefined/empty strings to null so unique constraint on studentId never fails on blanks
+    const cleanStudentId = studentId ?? null;
 
     // Check unique studentId if changed
     if (cleanStudentId) {

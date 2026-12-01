@@ -72,6 +72,12 @@ interface DashboardEvent {
   endAt: string;
   maxCapacity: number;
   status: "DRAFT" | "PUBLISHED" | "COMPLETED" | "CANCELLED";
+  organizerId?: string;
+  organizer?: {
+    id: string;
+    name?: string | null;
+    image?: string | null;
+  };
   registeredCount: number;
   waitlistCount: number;
   spotsLeft: number;
@@ -356,7 +362,8 @@ export default function DashboardPage() {
       if (res.ok) {
         await fetchDashboardData();
       } else {
-        alert("Failed to delete event.");
+        const data = await res.json().catch(() => ({}));
+        alert(data.error || "Failed to delete event.");
       }
     } catch (err) {
       console.error(err);
@@ -627,24 +634,31 @@ export default function DashboardPage() {
                           >
                             <FileSpreadsheet className="h-4 w-4" />
                           </Button>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            title="Edit Event"
-                            onClick={() => handleOpenEdit(evt)}
-                            className="h-8 w-8 text-muted-foreground hover:text-primary"
-                          >
-                            <Edit className="h-4 w-4" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            title="Delete Event"
-                            onClick={() => handleDeleteEvent(evt.id, evt.title)}
-                            className="h-8 w-8 text-muted-foreground hover:text-destructive"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
+                          {(role === "ADMIN" || role === "ORGANIZER") && (
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              title="Edit Event"
+                              onClick={() => handleOpenEdit(evt)}
+                              className="h-8 w-8 text-muted-foreground hover:text-primary"
+                            >
+                              <Edit className="h-4 w-4" />
+                            </Button>
+                          )}
+                          {(role === "ADMIN" ||
+                            (!!session?.user?.id &&
+                              (evt.organizerId === session.user.id ||
+                                evt.organizer?.id === session.user.id))) && (
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              title="Delete Event"
+                              onClick={() => handleDeleteEvent(evt.id, evt.title)}
+                              className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          )}
                         </TableCell>
                       </TableRow>
                     ))}

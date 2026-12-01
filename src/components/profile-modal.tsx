@@ -11,7 +11,12 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ACADEMIC_LEVELS, SPECIALTY_SUGGESTIONS } from "@/lib/validations/profile";
+import {
+  ACADEMIC_LEVELS,
+  SPECIALTY_SUGGESTIONS,
+  STUDENT_ID_REGEX,
+  STUDENT_ID_ERROR,
+} from "@/lib/validations/profile";
 import { GraduationCap, BookOpen, Hash, AlertCircle, CheckCircle2 } from "lucide-react";
 
 interface ProfileModalProps {
@@ -61,6 +66,12 @@ export function ProfileModal({
     }
     if (!specialty.trim()) {
       setError("Please enter your specialty / filière.");
+      return;
+    }
+
+    const cleanStudentId = studentId.trim();
+    if (cleanStudentId && !STUDENT_ID_REGEX.test(cleanStudentId)) {
+      setError(STUDENT_ID_ERROR);
       return;
     }
 
@@ -175,22 +186,26 @@ export function ProfileModal({
               </div>
             </div>
 
-            {/* Student ID / Matricule */}
+            {/* Student ID (Matricule) */}
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-foreground flex items-center justify-between">
                 <span className="flex items-center gap-1.5">
                   <Hash className="h-3.5 w-3.5 text-primary" />
-                  <span>Student ID / Matricule</span>
+                  <span>Student ID (Matricule)</span>
                 </span>
                 <span className="text-[10px] text-muted-foreground font-normal">Optional</span>
               </label>
               <Input
-                placeholder="e.g. 21/0492"
+                type="text"
+                inputMode="numeric"
+                pattern="[0-9]{8,14}"
+                maxLength={14}
+                placeholder="e.g. 222038080922"
                 value={studentId}
-                onChange={(e) => setStudentId(e.target.value)}
+                onChange={(e) => setStudentId(e.target.value.replace(/\D/g, ""))}
               />
               <p className="text-[10px] text-muted-foreground">
-                Appears on official attendance sheets and certificate serial records.
+                Numbers only (8–14 digits from your university card)
               </p>
             </div>
           </div>
